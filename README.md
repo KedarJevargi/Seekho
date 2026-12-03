@@ -4,6 +4,21 @@ An interactive AI-powered mathematics tutor for CBSE Class 10 students. MathMate
 
 ---
 
+## Architecture & Engineering Decision Matrix
+
+| Area | Options Considered | Why Considered (Problem / Criteria) | Final Decision | Why We Took This Decision |
+| :--- | :--- | :--- | :--- | :--- |
+| **Backend Framework** | FastAPI + Pydantic vs. Flask / Django / Node.js | Needed fast API routing, `multipart/form-data` image uploads, async AI calls, and strict request/response validation. | **FastAPI + Pydantic** | Built-in async support, automatic schema validation & OpenAPI `/docs`, and lightweight static serving of the frontend without extra servers. |
+| **Frontend Stack** | Vanilla HTML/CSS/JS + MathJax vs. React / Next.js | Needed a responsive, accessible two-screen UI with LaTeX equation rendering and zero framework overhead. | **Vanilla HTML/CSS/JS + MathJax** | Zero build tooling or Node.js required, directly served by FastAPI, safe `textContent` DOM updates, and readable plain-text fallback if MathJax fails to load. |
+| **Mathematical Validation** | SymPy restricted `parse_expr` vs. Python `eval()`/`exec()` vs. LLM-only checking | Needed deterministic validation of student algebra, signs, arithmetic, and final answers without security risks or AI math hallucinations. | **SymPy + Strict Allowlist Parser** | Never executes untrusted Python (`{"__builtins__": {}}` + identifier allowlist), checks symbolic equivalence, supports alternative valid methods (e.g., substitution vs. elimination), and rejects division by zero safely. |
+| **AI & Vision Integration** | Provider-independent `AIProvider` + `httpx` Gemini adapter vs. vendor-locked SDK or hardcoded mock responses | Needed multimodal OCR + pedagogical phrasing while avoiding hardcoded keys, vendor lock-in, or fake success responses when unconfigured. | **`AIProvider` ABC + `GeminiAIProvider` + `MockAIProvider`** | Separates AI orchestration from math validation, uses existing `httpx` dependency for Gemini REST calls via `.env`, fails explicitly (`503`) when unconfigured, and enables deterministic offline testing with `MockAIProvider`. |
+| **Image Upload & Handling** | Dual image upload (`question_file` + `solution_file`) in memory via Pillow vs. single upload or saving files to disk | Students often have the printed question and handwritten solution in separate photos, and student images must stay private. | **Dual Image Upload + In-Memory Pillow Preprocessing** | Allows uploading both the Question Image and Written Solution Image (with single-image compatibility), normalizes EXIF orientation/contrast in RAM, and never saves or logs student images. |
+| **Tutoring Control & State** | Backend `SessionManager` state machine vs. pure LLM chat loop | An LLM alone might skip steps, accept "I understand" as a solved equation, or reveal the full answer too early. | **Backend-Controlled State Machine (`TutoringState`)** | Enforces valid transitions, keeps original student work immutable, requires validated math before advancing `verified_steps`, caps progressive hints (levels 0–3), and verifies the final answer independently. |
+| **Session Storage** | In-memory dictionary + browser `sessionStorage` vs. PostgreSQL / Redis | Needed multi-turn state and page-refresh recovery without adding database setup or infrastructure overhead. | **In-Memory Store + `sessionStorage`** | Keeps the prototype zero-infrastructure and simple to run locally while still recovering active sessions via `GET /api/sessions/{session_id}` on page refresh. |
+| **Curriculum Scope** | 3 CBSE Class 10 topics vs. full Class 10 syllabus | Broad syllabus claims without deterministic validators lead to unreliable grading and false positives/negatives. | **3 Scoped Topics + Explicit `UNSUPPORTED` State** | Ensures every supported topic (Linear Equations, Quadratic Equations, Arithmetic Progressions) has deep SymPy validation and clearly communicates limitations for out-of-scope questions. |
+
+---
+
 ## Supported CBSE Class 10 Topics
 
 MathMate currently supports **only** these three chapters:
