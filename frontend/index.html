@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathMate — Class 10 Mathematics</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <div>
+          <h1 class="brand-name">MathMate</h1>
+          <p class="brand-tag">Class 10 Mathematics</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="health-status" class="status-pill" role="status" aria-live="polite">
+          Checking service...
+        </span>
+        <button type="button" id="new-problem-btn" class="btn btn-ghost" hidden>
+          New Question
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Global status / error banner -->
+    <div id="global-alert" class="alert-banner" role="alert" aria-live="polite" hidden></div>
+
+    <!-- SCREEN 1: QUESTION UPLOAD -->
+    <section id="upload-screen" class="screen" aria-labelledby="upload-heading">
+      <div class="card upload-card">
+        <div class="card-header">
+          <span class="eyebrow">CBSE Class 10 • Step-by-Step Guided Practice</span>
+          <h2 id="upload-heading">Upload your handwritten maths attempt</h2>
+          <p class="muted">
+            MathMate preserves your original work, finds the first incorrect step, and guides you through each correction.
+          </p>
+        </div>
+
+        <form id="upload-form" class="upload-form" novalidate>
+          <div class="upload-pair-grid">
+            <div class="field">
+              <label for="question-image-input">1. Question Image</label>
+              <div id="question-drop-zone" class="drop-zone">
+                <input
+                  type="file"
+                  id="question-image-input"
+                  name="question_file"
+                  accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff"
+                  class="file-input"
+                  aria-describedby="question-image-help"
+                />
+                <div class="drop-zone-copy">
+                  <p class="drop-title">Drop question image, or <span class="accent-link">browse</span></p>
+                  <p id="question-image-help" class="hint-text">PNG, JPEG, or WebP up to 5 MB</p>
+                </div>
+              </div>
+              <div id="question-preview-container" class="preview-box" hidden>
+                <img id="question-image-preview" alt="Preview of uploaded question image" />
+                <div class="preview-meta">
+                  <span id="question-preview-filename" class="muted"></span>
+                  <button type="button" id="clear-question-image-btn" class="btn btn-ghost btn-sm">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="solution-image-input">2. Written Solution Image</label>
+              <div id="solution-drop-zone" class="drop-zone">
+                <input
+                  type="file"
+                  id="solution-image-input"
+                  name="solution_file"
+                  accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff"
+                  class="file-input"
+                  aria-describedby="solution-image-help"
+                />
+                <div class="drop-zone-copy">
+                  <p class="drop-title">Drop solution image, or <span class="accent-link">browse</span></p>
+                  <p id="solution-image-help" class="hint-text">PNG, JPEG, or WebP up to 5 MB</p>
+                </div>
+              </div>
+              <div id="solution-preview-container" class="preview-box" hidden>
+                <img id="solution-image-preview" alt="Preview of uploaded written solution image" />
+                <div class="preview-meta">
+                  <span id="solution-preview-filename" class="muted"></span>
+                  <button type="button" id="clear-solution-image-btn" class="btn btn-ghost btn-sm">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="question-text-input">Question text (optional)</label>
+              <input
+                type="text"
+                id="question-text-input"
+                name="question_text"
+                placeholder="e.g., 2(x + 3) = 14 or x^2 - 5x + 6 = 0"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+              />
+            </div>
+
+            <div class="field">
+              <label for="chapter-select">Chapter (optional)</label>
+              <select id="chapter-select" name="chapter">
+                <option value="">Auto-detect chapter</option>
+                <option value="linear_equations">Pair of Linear Equations in Two Variables</option>
+                <option value="quadratic_equations">Quadratic Equations</option>
+                <option value="arithmetic_progressions">Arithmetic Progressions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="start-learning-btn" class="btn btn-primary">
+              Start learning
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: TUTORING WORKSPACE -->
+    <section id="workspace-screen" class="screen" aria-labelledby="workspace-heading" hidden>
+      <div class="progress-bar-card">
+        <div class="progress-header">
+          <h2 id="workspace-heading" class="visually-hidden">Tutoring Workspace</h2>
+          <span id="progress-label" class="progress-label" role="status" aria-live="polite">
+            Analyzing your steps...
+          </span>
+          <span id="session-state-badge" class="state-badge">ANALYZING</span>
+        </div>
+        <progress id="session-progress" max="100" value="15" aria-label="Tutoring session progress"></progress>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- LEFT PANEL: ORIGINAL WORK & VALIDATED STEPS -->
+        <aside class="card panel-work" aria-labelledby="work-heading">
+          <h3 id="work-heading" class="panel-title">Your Mathematical Work</h3>
+
+          <div class="work-block">
+            <h4 class="block-label">Original Question</h4>
+            <div id="original-question-display" class="math-box"></div>
+          </div>
+
+          <div class="work-block">
+            <h4 class="block-label">Original Attempted Steps (Preserved)</h4>
+            <ol id="original-steps-list" class="step-list"></ol>
+          </div>
+
+          <div class="work-block">
+            <h4 class="block-label">Verified Progress</h4>
+            <ol id="verified-steps-list" class="step-list"></ol>
+            <p id="no-verified-msg" class="muted">No corrected steps verified yet.</p>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANEL: AI TUTOR CONVERSATION -->
+        <section class="card panel-tutor" aria-labelledby="tutor-heading">
+          <div class="tutor-header">
+            <div class="tutor-avatar" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L4 7.5V16.5L12 21L20 16.5V7.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="tutor-heading" class="panel-title">MathMate Tutor</h3>
+              <p id="objective-display" class="muted objective-text">Current objective: Waiting for analysis</p>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Tutoring conversation"></div>
+
+          <form id="turn-form" class="turn-form" novalidate>
+            <label for="student-response-input" class="visually-hidden">Your mathematical step or answer</label>
+            <textarea
+              id="student-response-input"
+              rows="2"
+              placeholder="Write your corrected equation (e.g., x + 3 = 7) or answer the tutor's question..."
+              enterkeyhint="send"
+              required
+            ></textarea>
+            <div class="turn-actions">
+              <button type="button" id="hint-btn" class="btn btn-secondary">
+                Need a hint
+              </button>
+              <button type="submit" id="submit-step-btn" class="btn btn-primary">
+                Submit step
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/state.js"></script>
+  <script type="module" src="js/api.js"></script>
+  <script type="module" src="js/upload.js"></script>
+  <script type="module" src="js/tutor.js"></script>
+</body>
+</html>
